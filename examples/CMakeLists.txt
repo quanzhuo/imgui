@@ -1,0 +1,101 @@
+cmake_minimum_required(VERSION 3.16)
+
+# Attempt to locate dependencies (QUIET so missing ones don't cause errors here)
+find_package(glfw3  CONFIG QUIET)
+find_package(OpenGL        QUIET)
+find_package(Vulkan        QUIET)
+find_package(FreeGLUT CONFIG QUIET)
+find_package(allegro5 CONFIG QUIET)
+find_package(SDL2   CONFIG QUIET)
+find_package(SDL3   CONFIG QUIET)
+
+# Print discovery summary
+message(STATUS "ImGui examples dependency scan:")
+message(STATUS "  glfw3      : ${glfw3_FOUND}")
+message(STATUS "  OpenGL     : ${OPENGL_FOUND}")
+message(STATUS "  Vulkan     : ${Vulkan_FOUND}")
+message(STATUS "  FreeGLUT   : ${FreeGLUT_FOUND}")
+message(STATUS "  allegro5   : ${allegro5_FOUND}")
+message(STATUS "  SDL2       : ${SDL2_FOUND}")
+message(STATUS "  SDL3       : ${SDL3_FOUND}")
+
+# ── No external dependencies ──────────────────────────────────────────────────
+add_subdirectory(example_null)
+
+# ── Allegro 5 ─────────────────────────────────────────────────────────────────
+if(allegro5_FOUND)
+    add_subdirectory(example_allegro5)
+endif()
+
+# ── GLFW ──────────────────────────────────────────────────────────────────────
+if(glfw3_FOUND)
+    if(OPENGL_FOUND)
+        add_subdirectory(example_glfw_opengl2)
+        add_subdirectory(example_glfw_opengl3)
+    endif()
+    if(Vulkan_FOUND)
+        add_subdirectory(example_glfw_vulkan)
+    endif()
+    if(APPLE)
+        add_subdirectory(example_glfw_metal)
+    endif()
+endif()
+
+# ── FreeGLUT ──────────────────────────────────────────────────────────────────
+if(FreeGLUT_FOUND AND OPENGL_FOUND)
+    add_subdirectory(example_glut_opengl2)
+endif()
+
+# ── SDL 2 ─────────────────────────────────────────────────────────────────────
+if(SDL2_FOUND)
+    if(OPENGL_FOUND)
+        add_subdirectory(example_sdl2_opengl2)
+        add_subdirectory(example_sdl2_opengl3)
+    endif()
+    add_subdirectory(example_sdl2_sdlrenderer2)
+    if(Vulkan_FOUND)
+        add_subdirectory(example_sdl2_vulkan)
+    endif()
+    if(WIN32)
+        add_subdirectory(example_sdl2_directx11)
+    endif()
+    if(APPLE)
+        add_subdirectory(example_sdl2_metal)
+    endif()
+endif()
+
+# ── SDL 3 ─────────────────────────────────────────────────────────────────────
+if(SDL3_FOUND)
+    if(OPENGL_FOUND)
+        add_subdirectory(example_sdl3_opengl3)
+    endif()
+    add_subdirectory(example_sdl3_sdlgpu3)
+    add_subdirectory(example_sdl3_sdlrenderer3)
+    if(Vulkan_FOUND)
+        add_subdirectory(example_sdl3_vulkan)
+    endif()
+    if(WIN32)
+        add_subdirectory(example_sdl3_directx11)
+    endif()
+    if(APPLE)
+        add_subdirectory(example_sdl3_metal)
+    endif()
+endif()
+
+# ── Windows-only (Win32 API + DirectX / OpenGL / Vulkan) ──────────────────────
+if(WIN32)
+    add_subdirectory(example_win32_directx9)
+    add_subdirectory(example_win32_directx10)
+    add_subdirectory(example_win32_directx11)
+    add_subdirectory(example_win32_directx12)
+    add_subdirectory(example_win32_opengl3)
+    if(Vulkan_FOUND)
+        add_subdirectory(example_win32_vulkan)
+    endif()
+endif()
+
+# ── Apple-only ────────────────────────────────────────────────────────────────
+if(APPLE)
+    add_subdirectory(example_apple_metal)
+    add_subdirectory(example_apple_opengl2)
+endif()
